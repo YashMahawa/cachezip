@@ -18,7 +18,7 @@ type Setting struct {
 	Label   string   `json:"label"`
 	Help    string   `json:"help"`
 	Choices []string `json:"choices,omitempty"`
-	List    bool     `json:"list,omitempty"` // a list of folders: add or remove
+	List    bool     `json:"list,omitempty"` // a add or remove; folders, except for agents
 	Value   string   `json:"value"`
 	Values  []string `json:"values,omitempty"`
 }
@@ -52,6 +52,7 @@ func (e Env) Settings() ([]Setting, error) {
 		{Key: "background", Group: "Background", Label: "Run in the background", Help: "applies your choices; mounts compressed caches at login", Choices: []string{"off", "on"}, Value: onOff(e.ScheduleInstalled())},
 		{Key: "run-every", Group: "Background", Label: "Run every (minutes)", Help: "how often the job runs", Choices: []string{"15", "30", "60", "240"}, Value: strconv.Itoa(c.EveryMinutes)},
 		{Key: "settle-minutes", Group: "Background", Label: "Skip files newer than (min)", Help: "compression skips files written this recently", Choices: []string{"0", "10", "60"}, Value: strconv.Itoa(c.SettleMinutes)},
+		{Key: "agents", Group: "AI agents", Label: "Taught to use CacheZip", Help: "installs a skill, so they can look after your disk; add or remove an agent, or all", List: true, Values: e.taught()},
 		{Key: "accent", Group: "Look", Label: "Accent colour", Help: "uses your terminal's own palette", Choices: []string{"cyan", "green", "magenta", "yellow", "blue", "none"}, Value: c.Accent},
 		{Key: "sort", Group: "Look", Label: "Sort by", Help: "order of the list", Choices: []string{"size", "saving", "oldest"}, Value: c.Sort},
 		{Key: "layout", Group: "Look", Label: "Layout", Help: "compact shows more rows and hides the details", Choices: []string{"full", "compact"}, Value: c.Layout},
@@ -75,6 +76,9 @@ func (e Env) Set(key, op, value string) error {
 		return err
 	}
 	if s.List {
+		if key == "agents" && (op == "add" || op == "remove") {
+			return e.Teach(value, op == "add")
+		}
 		if value == "" || (op != "add" && op != "remove") {
 			return errors.New("give add or remove, then a folder")
 		}

@@ -945,6 +945,10 @@ func (m *model) drawSettings(c *term.Canvas, x, y, w, h int) {
 		if s.List {
 			var names []string
 			for _, v := range s.Values {
+				if s.Key == "agents" {
+					names = append(names, v)
+					continue
+				}
 				names = append(names, m.name(v))
 			}
 			text := strings.Join(names, ", ")

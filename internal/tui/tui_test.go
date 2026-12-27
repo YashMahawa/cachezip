@@ -249,6 +249,8 @@ func TestIntro(t *testing.T) {
 	press(m, "down", "enter") // keep compressed
 	press(m, "down", "enter") // 14 -> 30 days
 	press(m, "down", "enter") // no background job
+	click(t, m, "Codex")      // not the others
+	click(t, m, "Continue")
 	press(m, "down", "enter") // green
 	if !strings.Contains(text(m), "The background job stays off") {
 		t.Fatal(text(m))
@@ -258,7 +260,7 @@ func TestIntro(t *testing.T) {
 	}
 	press(m, "enter")
 	c, _ := m.env.Load()
-	if !c.Onboarded || c.IdleDays != 30 || c.Prefer != "compress" || c.Accent != "green" || len(c.Roots) != 1 || filepath.Base(c.Roots[0]) != "code" || m.env.ScheduleInstalled() {
+	if !c.Onboarded || c.IdleDays != 30 || c.Prefer != "compress" || c.Accent != "green" || len(c.Roots) != 1 || len(c.Skills) != 1 || c.Skills["codex"] == "" || filepath.Base(c.Roots[0]) != "code" || m.env.ScheduleInstalled() {
 		t.Fatalf("%+v", c)
 	}
 	m = sample(t)
@@ -325,5 +327,25 @@ func TestCompressedPage(t *testing.T) {
 		text(m)
 		m.dialog = nil
 		text(m)
+	}
+}
+
+func TestTeachAgents(t *testing.T) {
+	m := sample(t)
+	os.MkdirAll(filepath.Join(m.env.Home, ".claude"), 0o755)
+	press(m, ",")
+	m.editList("agents")
+	click(t, m, "All agents found here")
+	skill := filepath.Join(m.env.Home, ".claude", "skills", "cachezip", "SKILL.md")
+	if _, err := os.Stat(skill); err != nil || !strings.Contains(text(m), "[x] Claude Code") {
+		t.Fatal(err, text(m))
+	}
+	click(t, m, "Claude Code")
+	if _, err := os.Stat(skill); err == nil {
+		t.Fatal("still there")
+	}
+	press(m, "esc")
+	if !strings.Contains(text(m), "Taught to use CacheZip") {
+		t.Fatal(text(m))
 	}
 }

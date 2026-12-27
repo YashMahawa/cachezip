@@ -45,9 +45,13 @@ A Docker image can be deleted, or archived with `compress-image` and loaded back
 
 ## Settings, TUI and agents
 
-The first run asks five questions; nothing is saved until the end, and skipping keeps the defaults without installing anything. Settings has its own tab (`,`). The same settings are `cachezip settings`, and `cachezip mcp` serves every operation to agents, with `confirm: true` required for anything that deletes or moves data.
+The first run asks six questions; nothing is saved until the end, and skipping keeps the defaults without installing anything. Settings has its own tab (`,`). The same settings are `cachezip settings`, and `cachezip mcp` serves every operation to agents, with `confirm: true` required for anything that deletes or moves data.
 
 In the TUI, select several folders with Space, Shift+arrows, `a`, or by dragging over them, then choose one action for all of them. Work is queued: each row shows its progress, and you can go on selecting and adding more. `f` plans everything worth doing in one go. Everything can be clicked. Each action is reviewed first: what it touches, what to know beforehand, and questions such as whether the background job should look after it. The cursor starts on "No".
+
+### Skills for agents
+
+`cachezip skill add <agent>|all` writes `skills/cachezip/SKILL.md` into the agent's own folder: `~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`, `~/.copilot`, `~/.config/opencode`, `~/.gemini/config` (Antigravity) or the shared `~/.agents` that Amp, Cline, Goose and others read. `all` means the agents found on this computer. A newer cachezip updates its own copies when you open it. A copy you changed is never replaced or removed.
 
 ## Scanning
 

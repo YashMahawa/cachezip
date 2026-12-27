@@ -41,6 +41,8 @@ type Config struct {
 	Layout     string `json:"layout"` // full or compact
 	Animations bool   `json:"animations"`
 	Onboarded  bool   `json:"onboarded"`
+	// Skills installed for AI agents, with the hash of what was written.
+	Skills map[string]string `json:"skills,omitempty"`
 }
 
 // Env holds the directories the engine works in, so tests can redirect all of them.

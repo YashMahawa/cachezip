@@ -67,6 +67,8 @@ Preferences
   schedule show|install|remove    the background job
 
 Agents
+  skill                           which AI agents know how to use cachezip
+  skill add|remove <agent>|all    teach one: claude-code, codex, cursor, gemini, copilot, opencode...
   mcp                             serve the Model Context Protocol on stdio
 
 Add --json to any command. Exit status: 0 done, 1 error, 2 usage, 3 busy.
@@ -410,6 +412,36 @@ func run(ctx context.Context, args []string) error {
 		return errUsage
 	case "settings", "config":
 		return settings(env, pos, *asJSON, out)
+	case "skill", "skills":
+		if len(pos) == 0 {
+			var text strings.Builder
+			for _, a := range env.Agents() {
+				state := "-"
+				if a.Installed {
+					state = "installed"
+				} else if a.Found {
+					state = "found; not installed"
+				}
+				if a.Edited {
+					state = "installed, changed by hand"
+				}
+				fmt.Fprintf(&text, "%-12s %-30s %s\n", a.Key, a.Name, state)
+			}
+			return out(env.Agents(), text.String()+"\ncachezip skill add all   teaches every agent found here")
+		}
+		if len(pos) < 2 || pos[0] != "add" && pos[0] != "remove" {
+			return errUsage
+		}
+		for _, key := range pos[1:] {
+			if err := env.Teach(key, pos[0] == "add"); err != nil {
+				return err
+			}
+		}
+		done := "Done. Start the agent again and it can use cachezip."
+		if pos[0] == "remove" {
+			done = "Removed."
+		}
+		return out(env.Agents(), done)
 	case "setup":
 		return tui.Setup(env)
 	case "mcp":

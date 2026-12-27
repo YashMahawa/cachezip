@@ -134,6 +134,7 @@ func (m *model) say(s string)   { m.message, m.failed = s, false }
 
 // Run opens the interface, with the introduction on first use.
 func Run(env engine.Env) error {
+	env.RefreshSkills()
 	m := newModel(env)
 	if !m.conf.Onboarded {
 		m.startIntro()

@@ -212,8 +212,8 @@ var tools = []tool{
 		}},
 	{name: "get_settings", about: "All preferences with their values and choices.", readOnly: true,
 		run: func(_ context.Context, e engine.Env, _ args) (any, error) { return e.Settings() }},
-	{name: "set_setting", about: "Change one preference. For folder lists give action add or remove.",
-		params: map[string]string{"key": "string: setting key", "value": "string: new value or folder",
+	{name: "set_setting", about: "Change one preference. For lists give action add or remove. The list \"agents\" installs the cachezip skill for an AI agent (or all).",
+		params: map[string]string{"key": "string: setting key", "value": "string: new value, folder or agent",
 			"action": "string: add or remove, for lists", "confirm": "boolean: required to turn the background job on"},
 		required: []string{"key", "value"},
 		run: func(_ context.Context, e engine.Env, a args) (any, error) {

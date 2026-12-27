@@ -21,11 +21,13 @@ type intro struct {
 	idle       int
 	background bool
 	accent     string
+	agents     []engine.Agent // those found here, or all if there are none
+	teach      map[string]bool
 	mount      bool // compressing here means the mount
 }
 
 const (
-	introAsks     = 5 // questions, after the welcome and before the summary
+	introAsks     = 6 // questions, after the welcome and before the summary
 	squeezeFrames = 16
 )
 
@@ -33,7 +35,7 @@ var accents = []string{"cyan", "green", "magenta", "yellow", "blue", "none"}
 
 // colour follows the cursor while choosing, so each one can be seen.
 func (in *intro) colour() string {
-	if in.step == 5 {
+	if in.step == 6 {
 		return accents[in.cur%len(accents)]
 	}
 	return in.accent
@@ -62,6 +64,18 @@ func (m *model) startIntro() {
 			in.chosen[r] = true
 		}
 	}
+	// Those found are ticked, except on a later visit, which shows what is there.
+	in.teach = map[string]bool{}
+	all := m.env.Agents()
+	for _, a := range all {
+		if a.Found || a.Installed {
+			in.agents = append(in.agents, a)
+			in.teach[a.Key] = a.Installed || !m.conf.Onboarded
+		}
+	}
+	if len(in.agents) == 0 {
+		in.agents = all
+	}
 	m.intro, m.frame, m.dialog = in, 0, nil
 }
 
@@ -85,6 +99,8 @@ func (m *model) introGo(step int) {
 			in.cur = 1
 		}
 	case 5:
+		in.cur = len(in.agents)
+	case 6:
 		in.cur = slices.Index(accents, in.accent)
 	}
 	in.cur = max(0, in.cur)
@@ -124,6 +140,11 @@ func (m *model) endIntro(save bool) {
 		if err == nil && in.background != m.env.ScheduleInstalled() {
 			err = m.env.Set("background", "", map[bool]string{true: "on", false: "off"}[in.background])
 		}
+		for _, a := range in.agents {
+			if err == nil && in.teach[a.Key] != a.Installed {
+				err = m.env.Teach(a.Key, in.teach[a.Key])
+			}
+		}
 		if err != nil {
 			m.fail(err)
 		} else {
@@ -143,7 +164,7 @@ func (m *model) introPage() (title, text string, opts []option) {
 	next := func(set func()) func() { return func() { set(); m.introGo(in.step + 1) } }
 	switch in.step {
 	case 0:
-		return "Build folders hoard your disk. Let's squeeze them.", "Five quick questions. Nothing is touched along the way.",
+		return "Build folders hoard your disk. Let's squeeze them.", "Six quick questions. Nothing is touched along the way.",
 			[]option{{label: "Let's go", pick: next(func() {})}, {label: "Skip, use the defaults", pick: func() { m.endIntro(false) }}}
 	case 1:
 		box := func(path, label, note string) option {
@@ -186,6 +207,15 @@ func (m *model) introPage() (title, text string, opts []option) {
 			{label: "Yes, add a scheduled job", tag: "recommended", note: "compresses new files, packs idle folders, mounts compressed ones after a restart", pick: next(func() { in.background = true })},
 			{label: "No, only when I open cachezip", note: "you will be reminded where that matters", pick: next(func() { in.background = false })}}
 	case 5:
+		text := "This gives them a short skill file. They still ask before moving or deleting anything."
+		for _, a := range in.agents {
+			opts = append(opts, option{label: check(in.teach[a.Key]) + a.Name, pick: func() { in.teach[a.Key] = !in.teach[a.Key] }})
+			if a.Edited {
+				opts[len(opts)-1].blocked = "you changed its skill, so it stays as it is"
+			}
+		}
+		return "Let your AI agents help?", text, append(opts, option{label: "Continue", pick: next(func() {})})
+	case 6:
 		for _, c := range accents {
 			opts = append(opts, option{label: strings.ToUpper(c[:1]) + c[1:], pick: next(func() { in.accent = c })})
 		}

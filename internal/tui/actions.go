@@ -595,7 +595,51 @@ func (m *model) set(s engine.Setting, value string) {
 	apply()
 }
 
+// editAgents installs or removes the skill, one agent at a time or all found.
+func (m *model) editAgents() {
+	d := &dialog{title: "Teach your AI agents"}
+	teach := func(key string, on bool) {
+		m.message = ""
+		if err := m.env.Teach(key, on); err != nil {
+			m.fail(err)
+		} else if on {
+			m.say("Installed. Start the agent again and ask it to free some disk space.")
+		} else {
+			m.say("Removed.")
+		}
+		m.reload()
+	}
+	agents := m.env.Agents()
+	d.body = func() []line {
+		return []line{{text: "Installs a short skill file that teaches them cachezip. They still ask before moving or deleting anything.", dim: true}}
+	}
+	d.options = func() []option {
+		var out []option
+		missing := false
+		for _, a := range agents {
+			o := option{label: check(a.Installed) + a.Name, pick: func() { teach(a.Key, !a.Installed); agents = m.env.Agents() }}
+			if !a.Found && !a.Installed {
+				o.tag = "not found here"
+			}
+			if a.Edited {
+				o.blocked = "changed by hand, so it stays as it is"
+			}
+			missing = missing || a.Found && !a.Installed
+			out = append(out, o)
+		}
+		if missing {
+			out = append([]option{{label: "All agents found here", pick: func() { teach("all", true); agents = m.env.Agents() }}}, out...)
+		}
+		return append(out, option{label: "Done", safe: true, pick: m.close})
+	}
+	m.show(d)
+}
+
 func (m *model) editList(key string) {
+	if key == "agents" {
+		m.editAgents()
+		return
+	}
 	find := func() engine.Setting {
 		return m.settings[slices.IndexFunc(m.settings, func(s engine.Setting) bool { return s.Key == key })]
 	}

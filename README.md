@@ -68,13 +68,21 @@ What it cannot promise: a build that starts in the very instant its folder is sw
 
 ## For AI agents
 
-Agents make the mess, so they can help clean it up. `cachezip mcp` serves everything over [MCP](https://modelcontextprotocol.io), and whatever deletes or moves data needs a confirmation:
+Agents make the mess, so they can help clean it up. The introduction offers to teach the ones you have, and it is one line later on:
+
+```sh
+cachezip skill add all      # or: claude-code, codex, cursor, gemini, copilot, opencode, antigravity, others
+```
+
+That installs a short [skill](skill/SKILL.md) for each. Then ask "free some disk space". `cachezip skill` shows who has it, `cachezip skill remove all` takes it back, and Settings has the same list.
+
+`cachezip mcp` serves everything over [MCP](https://modelcontextprotocol.io), and whatever deletes or moves data needs a confirmation:
 
 ```sh
 claude mcp add cachezip -- cachezip mcp
 ```
 
-There is also a [skill](skill/SKILL.md), and `--json` on every command.
+Every command also takes `--json`.
 
 ## More
 
