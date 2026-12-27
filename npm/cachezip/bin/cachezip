@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// Starts the program for this system. install.js usually replaces this file
+// with the program itself, so that no Node process stays around.
+const { spawnSync } = require("child_process");
+const name = `cachezip-${process.platform}-${process.arch}`;
+let exe;
+try {
+  exe = require.resolve(`${name}/${process.platform === "win32" ? "cachezip.exe" : "cachezip"}`);
+} catch {
+  console.error(
+    `cachezip: the package ${name} is missing.\n` +
+      "If this system is supported (Linux, macOS or Windows, x64 or arm64), install again without --no-optional.\n" +
+      "Other ways to install: https://github.com/YashMahawa/cachezip#install"
+  );
+  process.exit(1);
+}
+// Ctrl+C is for the program: it puts things back before it ends.
+for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => {});
+const r = spawnSync(exe, process.argv.slice(2), { stdio: "inherit" });
+if (r.error) {
+  console.error("cachezip:", r.error.message);
+  process.exit(1);
+}
+process.exit(r.status === null ? 1 : r.status);

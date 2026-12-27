@@ -1,0 +1,14 @@
+{
+  "name": "cachezip",
+  "version": "0.0.0",
+  "description": "Shrink node_modules, Rust target, Gradle and other build caches without deleting them",
+  "keywords": ["node_modules", "disk-space", "build-cache", "cargo", "target", "gradle", "docker", "compression", "cleanup", "cli", "tui", "mcp"],
+  "homepage": "https://github.com/YashMahawa/cachezip",
+  "repository": { "type": "git", "url": "git+https://github.com/YashMahawa/cachezip.git", "directory": "npm/cachezip" },
+  "bugs": "https://github.com/YashMahawa/cachezip/issues",
+  "license": "MIT",
+  "bin": { "cachezip": "bin/cachezip" },
+  "files": ["bin", "install.js"],
+  "scripts": { "postinstall": "node install.js" },
+  "engines": { "node": ">=16" }
+}
