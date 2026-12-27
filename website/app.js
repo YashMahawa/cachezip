@@ -1,72 +1,42 @@
-// The page's one idea: a word's width is its size. Everything here squeezes words or plays real recordings.
+// The page's one idea: a zip closes and the folder gets smaller. The rest plays real recordings of the app.
+import { scene, nearest, band } from '/zip.js';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* Fit a word to its band with the typeface's width axis first, and only then by scaling. */
-const natural = new WeakMap();
-function measure(word) {
-  const size = parseFloat(getComputedStyle(word).fontSize);
-  word.style.transform = '';
-  const at = (wd) => { word.style.fontStretch = wd + '%'; return word.getBoundingClientRect().width / size; };
-  natural.set(word, { lo: at(50), hi: at(150) });
-}
-function fit(press) {
-  const word = $('.word', press);
-  if (!natural.has(word)) measure(word);
-  const cs = getComputedStyle(press), size = parseFloat(getComputedStyle(word).fontSize);
-  const room = Math.max(1, press.clientWidth - parseFloat(cs.paddingLeft) - Math.min(16, press.clientWidth * 0.02));
-  const { lo, hi } = natural.get(word), wd = clamp(50 + 100 * (room / size - lo) / (hi - lo), 50, 150);
-  word.style.fontStretch = wd + '%';
-  word.style.transform = `scaleX(${clamp(room / size / (lo + (hi - lo) * (wd - 50) / 100), 0.05, 1.35)})`;
-}
-/* a press that lands, with a little give */
-const land = (u) => 1 - Math.exp(-6.2 * u) * (Math.cos(9 * u) + 0.69 * Math.sin(9 * u));
-function squeeze(press, from, to, each) {
-  if (still) { press.style.setProperty('--w', to); fit(press); each?.(1); return; }
-  const t0 = performance.now(), id = (press._id = (press._id || 0) + 1);
-  requestAnimationFrame(function step(now) {
-    if (press._id !== id) return;
-    const u = Math.max(0, now - t0) / 1000, p = u > 1.3 ? 1 : land(u);
-    press.style.setProperty('--w', from + (to - from) * p); fit(press); each?.(p);
-    if (p !== 1 || u <= 1.3) requestAnimationFrame(step);
-  });
-}
-
-/* hero: drag the caches smaller. 3.8 GB to 960 MB is the recorded run. */
-const press = $('#press'), slider = $('#squeeze'), size = $('#size');
-const SMALL = 0.2526;
-function setHero(v) { // 0..100
-  const w = 1 - (1 - SMALL) * v / 100, mb = 3800 * w;
-  press.style.setProperty('--w', w); fit(press);
+/* hero: close the zip. 3.8 GB to 960 MB is the recorded run. */
+const zip = $('#zip'), slider = $('#squeeze'), size = $('#size');
+let busy = 0;
+function close(p) { // 0..1
+  const mb = 3800 - 2840 * p;
+  zip.innerHTML = scene(p);
   size.textContent = mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : Math.round(mb / 10) * 10 + ' MB';
   slider.setAttribute('aria-valuetext', size.textContent);
 }
-slider.addEventListener('input', () => { press._id = (press._id || 0) + 1; setHero(+slider.value); });
+slider.addEventListener('input', () => { busy++; close(slider.value / 100); });
 let grab = null;
-press.addEventListener('pointerdown', (e) => { grab = e.pointerId; press.setPointerCapture(grab); press._id = (press._id || 0) + 1; drag(e); });
-press.addEventListener('pointermove', (e) => { if (e.pointerId === grab) drag(e); });
-for (const n of ['pointerup', 'pointercancel']) press.addEventListener(n, () => { grab = null; });
-function drag(e) { slider.value = clamp(100 * (1 - e.clientX / innerWidth) / (1 - SMALL), 0, 100); setHero(+slider.value); }
+const drag = (e) => { const b = zip.getBoundingClientRect(), p = nearest((e.clientX - b.left) / b.width * 122, (e.clientY - b.top) / b.height * 122), old = slider.value / 100; const v = clamp(p, old - 0.3, old + 0.3); slider.value = v * 100; close(v); };
+zip.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pull')) return; e.preventDefault(); busy++; grab = e.pointerId; zip.setPointerCapture(grab); });
+zip.addEventListener('pointermove', (e) => { if (e.pointerId === grab) drag(e); });
+for (const n of ['pointerup', 'pointercancel']) zip.addEventListener(n, () => { grab = null; });
+if (still) { slider.value = 100; close(1); }
+else {
+  close(0); const id = busy;
+  setTimeout(() => { const t0 = performance.now(); requestAnimationFrame(function step(now) { if (busy !== id) return; const u = clamp((now - t0) / 2600, 0, 1), p = u * u * (3 - 2 * u); slider.value = p * 100; close(p); if (u < 1) requestAnimationFrame(step); }); }, 900);
+}
 
-function bands() {
-  for (const li of $$('#bands li')) { const p = $('.press', li); if (!li.classList.contains('done')) p.style.setProperty('--w', bandWidth(li, 'a')); fit(p); }
+/* the zips between sections close as you scroll past them */
+const bandsEls = $$('.band');
+function drawBands() {
+  for (const el of bandsEls) {
+    const b = el.getBoundingClientRect(); if (b.bottom < -50 || b.top > innerHeight + 50) { if (el.firstElementChild.childElementCount) continue; }
+    const w = b.width / b.height * 80; el.firstElementChild.setAttribute('viewBox', `0 0 ${w} 80`);
+    el.firstElementChild.innerHTML = band(still ? 0.62 : clamp((innerHeight - b.top) / (innerHeight * 0.85), 0, 1), w);
+  }
 }
-const bandWidth = (li, k) => li.dataset[k] / 1500;
-const giant = $('.giant .press');
-function layout() {
-  $$('.press .word').forEach((w) => natural.delete(w));
-  setHero(+slider.value); bands(); fit(giant);
-}
-const fonts = document.fonts.load('700 40px Anybody').catch(() => {});
-fonts.then(() => {
-  layout();
-  if (still) { slider.value = 100; setHero(100); }
-  else setTimeout(() => squeeze(press, 1, SMALL, (p) => { const v = clamp(p, 0, 1.05) * 100; slider.value = v; const mb = 3800 * (1 - (1 - SMALL) * v / 100); size.textContent = mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : (Math.round(mb / 10) * 10) + ' MB'; if (p === 1) setHero(100); }), 1100);
-  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; layout(); } });
-  see($('#bands'), () => $$('#bands li').forEach((li, i) => setTimeout(() => { li.classList.add('done'); squeeze($('.press', li), bandWidth(li, 'a'), bandWidth(li, 'b')); }, still ? 0 : 300 + i * 110)), 0.45);
-  see(giant, () => squeeze(giant, 0.3, 1), 0.4);
-});
+let due = false; const later = () => { if (!due) { due = true; requestAnimationFrame(() => { due = false; drawBands(); }); } };
+addEventListener('scroll', later, { passive: true }); addEventListener('resize', later); drawBands();
+see($('#bands'), () => $('#bands').classList.add('in'), 0.35);
 function see(el, run, part = 0.2) {
   const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: part });
   io.observe(el);

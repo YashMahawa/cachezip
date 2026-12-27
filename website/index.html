@@ -6,20 +6,20 @@
 <title>CacheZip: shrink build caches without deleting them</title>
 <meta name="description" content="Free, open source tool that shrinks node_modules, Rust target, Gradle, Xcode and Python build caches without deleting them. For Linux, macOS and Windows.">
 <link rel="canonical" href="https://cachezip.vexlor.dev/">
-<meta name="theme-color" content="#1423b8">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CacheZip">
 <meta property="og:url" content="https://cachezip.vexlor.dev/">
 <meta property="og:title" content="CacheZip: shrink build caches without deleting them">
 <meta property="og:description" content="Same files, less disk. Five projects went from 3.8 GB to 960 MB, and the next build still worked.">
-<meta property="og:image" content="https://cachezip.vexlor.dev/assets/og.png">
+<meta property="og:image" content="https://cachezip.vexlor.dev/assets/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Five yellow cache folders squeezed to a quarter of their width on blue">
+<meta property="og:image:alt" content="The CacheZip logo, a red zip in the shape of a C, holding a packed folder">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
@@ -29,7 +29,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="/"><img src="/assets/mark.svg" width="33" height="28" alt=""> CacheZip</a>
+  <a class="brand" href="/"><img src="/assets/logo.svg" width="172" height="40" alt="CacheZip"></a>
   <nav aria-label="Sections">
     <a href="#try">Try it</a>
     <a href="#disks">Your disk</a>
@@ -41,12 +41,8 @@
 
 <main id="main">
 <section class="hero">
-  <h1><span class="l1">Squeeze your</span> <span class="press" id="press"><span class="word" data-fit>build caches</span></span></h1>
-  <div class="gauge">
-    <input id="squeeze" type="range" min="0" max="100" value="0" aria-label="Squeeze the caches" aria-valuetext="3.8 GB">
-    <output id="size" for="squeeze">3.8 GB</output>
-  </div>
-  <div class="intro">
+  <div class="say">
+    <h1>Zip up your build&nbsp;caches</h1>
     <p class="lead">CacheZip shrinks <code>node_modules</code>, <code>target</code>, <code>.venv</code> and other build folders without deleting them. Same files, less disk, and your next build still works.</p>
     <div class="install" id="install">
       <div class="tabs" role="group" aria-label="Your system"><button type="button" data-os="unix" aria-pressed="true">Linux and macOS</button><button type="button" data-os="win" aria-pressed="false">Windows</button></div>
@@ -54,13 +50,18 @@
       <p class="small">Free and open source. One 5 MB program, no root, no account, no telemetry.</p>
     </div>
   </div>
+  <div class="play">
+    <svg id="zip" viewBox="0 0 122 122" aria-hidden="true"><image href="/assets/mark.svg" width="120" height="120"/></svg>
+    <div class="gauge"><output id="size" for="squeeze">3.8 GB</output><input id="squeeze" type="range" min="0" max="100" value="0" aria-label="Close the zip" aria-valuetext="3.8 GB"></div>
+  </div>
 </section>
 
 <section class="film" id="film" aria-labelledby="film-h">
   <h2 id="film-h">Watch it work</h2>
-  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/film-poster.jpg" src="/assets/film.mp4" aria-label="CacheZip film, 43 seconds: caches fill the disk, get squeezed to a quarter, and a build still runs"></video>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/film-poster.jpg?v=2" src="/assets/film.mp4?v=2" aria-label="CacheZip film, 46 seconds: old build folders pile up, one is zipped into the logo, the real app frees 2.9 GB, and a build still runs"></video>
 </section>
 
+<div class="band" aria-hidden="true"><svg></svg></div>
 <section class="try" id="try" aria-labelledby="try-h">
   <div class="split"><h2 id="try-h">One key, one yes</h2>
   <p class="lead">This is a recording of the real app on five real projects. Press <kbd>f</kbd> to see the plan, then <kbd>y</kbd> to let it run. The 38 seconds are played faster.</p></div>
@@ -70,13 +71,13 @@
 
 <section class="sizes" aria-labelledby="sizes-h">
   <div class="split"><h2 id="sizes-h">What that run gave back</h2>
-  <p class="lead">Drawn to scale: the width of each word is its size on disk. Real builds of ripgrep and bat, two web projects and a Python environment.</p></div>
+  <p class="lead">Drawn to scale: the red part is what each folder takes now. Real builds of ripgrep and bat, two web projects and a Python environment.</p></div>
   <ul class="bands" id="bands">
-    <li data-a="1500" data-b="407.1"><span class="press"><span class="word">bat/target</span></span><span class="val"><i aria-hidden="true">bat/target</i> <b>407 MB</b> was 1.5 GB</span></li>
-    <li data-a="1126" data-b="252.1"><span class="press"><span class="word">shop/node_modules</span></span><span class="val"><i aria-hidden="true">shop/node_modules</i> <b>252 MB</b> was 1.1 GB</span></li>
-    <li data-a="475" data-b="128.6"><span class="press"><span class="word">ripgrep/target</span></span><span class="val"><i aria-hidden="true">ripgrep/target</i> <b>129 MB</b> was 475 MB</span></li>
-    <li data-a="471" data-b="128.4"><span class="press"><span class="word">notebooks/.venv</span></span><span class="val"><i aria-hidden="true">notebooks/.venv</i> <b>128 MB</b> was 471 MB</span></li>
-    <li data-a="392.9" data-b="43.4"><span class="press"><span class="word">dashboard/node_modules</span></span><span class="val"><i aria-hidden="true">dashboard/node_modules</i> <b>43 MB</b> was 393 MB</span></li>
+    <li style="--a:1.0000;--b:0.2714"><p><span>bat/target</span> <span><b>407 MB</b> was 1.5 GB</span></p><div class="was"><div class="now"></div></div></li>
+    <li style="--a:0.7507;--b:0.2239"><p><span>shop/node_modules</span> <span><b>252 MB</b> was 1.1 GB</span></p><div class="was"><div class="now"></div></div></li>
+    <li style="--a:0.3167;--b:0.2707"><p><span>ripgrep/target</span> <span><b>129 MB</b> was 475 MB</span></p><div class="was"><div class="now"></div></div></li>
+    <li style="--a:0.3140;--b:0.2726"><p><span>notebooks/.venv</span> <span><b>128 MB</b> was 471 MB</span></p><div class="was"><div class="now"></div></div></li>
+    <li style="--a:0.2619;--b:0.1105"><p><span>dashboard/node_modules</span> <span><b>43 MB</b> was 393 MB</span></p><div class="was"><div class="now"></div></div></li>
   </ul>
   <p class="small">Archived with version 0.2.0 on Linux, ext4. Compressing in place saves a little less, because those files stay readable.</p>
 </section>
@@ -127,7 +128,7 @@
 <section class="faq" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
   <dl>
-    <div><dt>Why not just delete them?</dt><dd>Then the next build starts from nothing, and packages are downloaded again. A squeezed cache gives most of the space back and keeps the work.</dd></div>
+    <div><dt>Why not just delete them?</dt><dd>Then the next build starts from nothing, and packages are downloaded again. A zipped cache gives most of the space back and keeps the work.</dd></div>
     <div><dt>Will my builds be slower?</dt><dd>On a Mac, an incremental build in a compressed 4 GB cargo cache took 82 seconds instead of 77, in one run. The mounted kind on ext4 reads slower than a plain folder. Packed folders need a moment to come back first.</dd></div>
     <div><dt>Which folders does it know?</dt><dd>Rust <code>target</code>, <code>node_modules</code>, Gradle, Xcode DerivedData, <code>.venv</code>, cargo and Go caches, and unused Docker images. You can add your own.</dd></div>
     <div><dt>Does it run in the background?</dt><dd>Only if you say yes. Then it compresses new files and packs folders you chose once they have been quiet for 14 days, or however long you set.</dd></div>
@@ -135,6 +136,7 @@
   </dl>
 </section>
 
+<div class="band" aria-hidden="true"><svg></svg></div>
 <section class="get" aria-labelledby="get-h">
   <h2 id="get-h">Get your disk back</h2>
   <div class="cmd"><pre><code id="cmd2">curl -fsSL https://cachezip.vexlor.dev/install.sh | sh</code></pre><button type="button" class="btn btn-dark" data-copy="cmd2">Copy</button></div>
@@ -149,9 +151,9 @@
     <li><a href="https://github.com/YashMahawa/cachezip/blob/main/docs/details.md">How it works</a></li>
     <li><a href="https://github.com/YashMahawa/cachezip/issues">Report a problem</a></li>
   </ul>
-  <p class="giant" aria-hidden="true"><span class="press"><span class="word">CacheZip</span></span></p>
-  <p class="small">MIT licence. Set in Anybody and JetBrains Mono. Film music: “The Greatest Comeback”, Mixkit.</p>
+  <img class="giant" src="/assets/logo.svg" width="480" height="112" alt="" loading="lazy">
+  <p class="small">MIT licence. Set in Rubik and JetBrains Mono. Film music made for it, with piano and strings from VSCO 2 CE.</p>
 </footer>
-<script src="/app.js" defer></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

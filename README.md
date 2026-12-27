@@ -1,16 +1,18 @@
-<h1 align="center">CacheZip</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/YashMahawa/cachezip/main/website/assets/logo-on-dark.svg"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/website/assets/logo.svg" width="380" alt="CacheZip"></picture></h1>
 
 <p align="center">
   Your build caches are eating your disk. Shrink them <b>without deleting them</b>.<br>
   <code>node_modules</code> · Rust <code>target</code> · Gradle · Xcode · <code>.venv</code> · Docker images
 </p>
 
-<p align="center"><a href="https://cachezip.vexlor.dev"><b>cachezip.vexlor.dev</b></a> · <a href="https://cachezip.vexlor.dev/#film">watch the film</a></p>
+<p align="center"><a href="https://cachezip.vexlor.dev"><b>cachezip.vexlor.dev</b></a></p>
+
+<p align="center"><a href="https://cachezip.vexlor.dev/#film"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/website/assets/film-poster.jpg" width="640" alt="Watch the 46 second film: a red zip in the shape of a C closes around a node_modules folder"></a><br><a href="https://cachezip.vexlor.dev/#film">Watch the film (46 seconds)</a></p>
 
 <p align="center">
   <a href="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml"><img src="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-blue.svg" alt="Linux, macOS and Windows">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF4B2B.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-FF4B2B.svg" alt="Linux, macOS and Windows">
 </p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/docs/demo.gif" width="860" alt="CacheZip finds five build caches of 572 MB, and one key packs them into 124 MB"></p>
