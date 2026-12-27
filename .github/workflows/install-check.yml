@@ -13,10 +13,10 @@ jobs:
     steps:
       - if: runner.os != 'Windows'
         run: |
-          curl -fsSL https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.sh | sh
+          curl -fsSL https://cachezip.vexlor.dev/install.sh | sh
           ~/.local/bin/cachezip disk
       - if: runner.os == 'Windows'
         shell: powershell
         run: |
-          irm https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.ps1 | iex
+          irm https://cachezip.vexlor.dev/install.ps1 | iex
           cachezip disk
