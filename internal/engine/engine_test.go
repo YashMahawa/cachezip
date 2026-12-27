@@ -394,3 +394,19 @@ func TestSchedule(t *testing.T) {
 		}
 	}
 }
+
+func TestRestorePlainFolderSaysSo(t *testing.T) {
+	unix_(t)
+	env, c := fixture(t)
+	if !UsesMount(c.Path) {
+		t.Skip("this disk compresses in place")
+	}
+	before := describe(t, c.Path)
+	err := env.Restore(ctx, c.Path)
+	if err == nil || !strings.Contains(err.Error(), "nothing to restore") {
+		t.Fatalf("got %v", err)
+	}
+	if !slices.Equal(before, describe(t, c.Path)) {
+		t.Fatal("the folder changed")
+	}
+}

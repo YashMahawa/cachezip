@@ -691,6 +691,10 @@ func (e Env) Restore(ctx context.Context, path string) error {
 		if err != nil {
 			return err
 		}
+		// Where a mount does the compressing, a plain folder has nothing to undo.
+		if UsesMount(path) {
+			return fmt.Errorf("%s is not compressed, so there is nothing to restore", path)
+		}
 		return e.expand(ctx, c)
 	}
 	if err != nil {
