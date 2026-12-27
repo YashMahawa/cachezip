@@ -14,7 +14,8 @@
 <p align="center"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/docs/demo.gif" width="860" alt="CacheZip finds five build caches of 572 MB, and one key packs them into 124 MB"></p>
 
 ```sh
-npx cachezip
+curl -fsSL https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.sh | sh
+cachezip
 ```
 
 Every project, branch and AI agent worktree leaves gigabytes of build output behind. Cleaners delete it, and your next build starts from nothing. CacheZip keeps it, only smaller: folders you use stay usable, folders you forgot are packed away and come back with one key.
@@ -23,10 +24,10 @@ Every project, branch and AI agent worktree leaves gigabytes of build output beh
 
 | | |
 |---|---|
-| npm (any system) | `npm install -g cachezip` |
 | Linux, macOS | `curl -fsSL https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.sh \| sh` |
 | Windows (PowerShell) | `irm https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.ps1 \| iex` |
 | Go | `go install github.com/YashMahawa/cachezip@latest` |
+| npm | not published yet |
 
 One program of about 5 MB with nothing else to set up. No administrator rights, no account, no telemetry. The programs are also on the [releases page](https://github.com/YashMahawa/cachezip/releases).
 
