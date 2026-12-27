@@ -97,7 +97,7 @@ func (e Env) Compress(ctx context.Context, c Cache, progress func(done, total in
 		if err != nil || !d.Type().IsRegular() {
 			return nil
 		}
-		info, err := d.Info()
+		info, err := infoOf(path, d)
 		if err != nil || info.Size() <= 4096 {
 			return nil
 		}

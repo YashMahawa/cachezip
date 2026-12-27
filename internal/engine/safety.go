@@ -150,7 +150,7 @@ func inventoryOf(root string, links bool) ([]Entry, error) {
 		if err != nil {
 			return err // unreadable means unknown, and unknown is left alone
 		}
-		info, err := d.Info()
+		info, err := infoOf(path, d)
 		if err != nil {
 			return err
 		}

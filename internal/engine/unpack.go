@@ -172,7 +172,7 @@ func (e Env) expand(ctx context.Context, c Cache) error {
 		if err != nil || !d.Type().IsRegular() {
 			return nil
 		}
-		info, err := d.Info()
+		info, err := infoOf(path, d)
 		if err != nil {
 			return nil
 		}

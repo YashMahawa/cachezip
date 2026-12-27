@@ -75,3 +75,5 @@ func setLinkTime(path string, mtime int64) error {
 	t := unix.NsecToTimespec(mtime)
 	return unix.UtimesNanoAt(unix.AT_FDCWD, path, []unix.Timespec{t, t}, unix.AT_SYMLINK_NOFOLLOW)
 }
+
+func infoOf(_ string, d fs.DirEntry) (fs.FileInfo, error) { return d.Info() }

@@ -68,7 +68,7 @@ func describe(t *testing.T, root string) []string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		info, _ := d.Info()
+		info, _ := infoOf(p, d)
 		rel, _ := filepath.Rel(root, p)
 		s := fmt.Sprintf("%s %v", rel, info.Mode())
 		switch {

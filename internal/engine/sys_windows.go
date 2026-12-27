@@ -86,3 +86,7 @@ func syncDir(string) {}
 
 // Symlink timestamps are not preserved on Windows.
 func setLinkTime(string, int64) error { return nil }
+
+// infoOf asks the file itself. What a folder listing says about times and sizes
+// can be out of date on NTFS, which would look like a change while archiving.
+func infoOf(path string, _ fs.DirEntry) (fs.FileInfo, error) { return os.Lstat(path) }

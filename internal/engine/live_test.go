@@ -54,6 +54,15 @@ func contents(t *testing.T, root string) string {
 	return strings.Join(out, "\n")
 }
 
+// brief keeps the start of every line.
+func brief(s string) string {
+	var out []string
+	for _, l := range strings.Split(s, "\n") {
+		out = append(out, l[:min(len(l), 90)])
+	}
+	return strings.Join(out, "\n")
+}
+
 func TestLiveRoundTrip(t *testing.T) {
 	env, c := liveFixture(t)
 	want := contents(t, c.Path)
@@ -82,7 +91,7 @@ func TestLiveRoundTrip(t *testing.T) {
 		}
 		s, _ := env.live(c.Path)
 		if contents(t, c.Path) != want || len(s.Layers) > maxLayers || slices.ContainsFunc(s.Layers, func(l string) bool { return strings.HasSuffix(l, ".d") }) {
-			t.Fatal("pass", i, "changed the cache", s.Layers)
+			t.Fatalf("pass %d changed the cache %v\nbefore:\n%.1500s\nafter:\n%.1500s", i, s.Layers, brief(want), brief(contents(t, c.Path)))
 		}
 	}
 	items, err := env.Scan(ctx, nil)
