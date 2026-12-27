@@ -5,6 +5,8 @@
   <code>node_modules</code> · Rust <code>target</code> · Gradle · Xcode · <code>.venv</code> · Docker images
 </p>
 
+<p align="center"><a href="https://cachezip.vexlor.dev"><b>cachezip.vexlor.dev</b></a> · <a href="https://cachezip.vexlor.dev/#film">watch the film</a></p>
+
 <p align="center">
   <a href="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml"><img src="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -14,7 +16,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/docs/demo.gif" width="860" alt="CacheZip finds five build caches of 572 MB, and one key packs them into 124 MB"></p>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.sh | sh
+curl -fsSL https://cachezip.vexlor.dev/install.sh | sh
 cachezip
 ```
 
@@ -24,8 +26,8 @@ Every project, branch and AI agent worktree leaves gigabytes of build output beh
 
 | | |
 |---|---|
-| Linux, macOS | `curl -fsSL https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.sh \| sh` |
-| Windows (PowerShell) | `irm https://raw.githubusercontent.com/YashMahawa/cachezip/main/install.ps1 \| iex` |
+| Linux, macOS | `curl -fsSL https://cachezip.vexlor.dev/install.sh \| sh` |
+| Windows (PowerShell) | `irm https://cachezip.vexlor.dev/install.ps1 \| iex` |
 | Go | `go install github.com/YashMahawa/cachezip@latest` |
 | npm | not published yet |
 

@@ -3,3 +3,4 @@
 /cachezip.exe
 node_modules/
 *.test
+.wrangler/

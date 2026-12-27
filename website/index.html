@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CacheZip: shrink build caches without deleting them</title>
+<meta name="description" content="Free, open source tool that shrinks node_modules, Rust target, Gradle, Xcode and Python build caches without deleting them. For Linux, macOS and Windows.">
+<link rel="canonical" href="https://cachezip.vexlor.dev/">
+<meta name="theme-color" content="#1423b8">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CacheZip">
+<meta property="og:url" content="https://cachezip.vexlor.dev/">
+<meta property="og:title" content="CacheZip: shrink build caches without deleting them">
+<meta property="og:description" content="Same files, less disk. Five projects went from 3.8 GB to 960 MB, and the next build still worked.">
+<meta property="og:image" content="https://cachezip.vexlor.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five yellow cache folders squeezed to a quarter of their width on blue">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CacheZip","url":"https://cachezip.vexlor.dev/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","description":"Shrinks build caches such as node_modules and Rust target folders without deleting them.","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/YashMahawa/cachezip/releases","codeRepository":"https://github.com/YashMahawa/cachezip"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="/"><img src="/assets/mark.svg" width="33" height="28" alt=""> CacheZip</a>
+  <nav aria-label="Sections">
+    <a href="#try">Try it</a>
+    <a href="#disks">Your disk</a>
+    <a href="#safety">Safety</a>
+    <a href="#agents">Agents</a>
+  </nav>
+  <a class="btn btn-dark" href="https://github.com/YashMahawa/cachezip">GitHub</a>
+</header>
+
+<main id="main">
+<section class="hero">
+  <h1><span class="l1">Squeeze your</span> <span class="press" id="press"><span class="word" data-fit>build caches</span></span></h1>
+  <div class="gauge">
+    <input id="squeeze" type="range" min="0" max="100" value="0" aria-label="Squeeze the caches" aria-valuetext="3.8 GB">
+    <output id="size" for="squeeze">3.8 GB</output>
+  </div>
+  <div class="intro">
+    <p class="lead">CacheZip shrinks <code>node_modules</code>, <code>target</code>, <code>.venv</code> and other build folders without deleting them. Same files, less disk, and your next build still works.</p>
+    <div class="install" id="install">
+      <div class="tabs" role="group" aria-label="Your system"><button type="button" data-os="unix" aria-pressed="true">Linux and macOS</button><button type="button" data-os="win" aria-pressed="false">Windows</button></div>
+      <div class="cmd"><pre><code id="cmd">curl -fsSL https://cachezip.vexlor.dev/install.sh | sh</code></pre><button type="button" class="btn" data-copy="cmd">Copy</button></div>
+      <p class="small">Free and open source. One 5 MB program, no root, no account, no telemetry.</p>
+    </div>
+  </div>
+</section>
+
+<section class="film" id="film" aria-labelledby="film-h">
+  <h2 id="film-h">Watch it work</h2>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/film-poster.jpg" src="/assets/film.mp4" aria-label="CacheZip film, 43 seconds: caches fill the disk, get squeezed to a quarter, and a build still runs"></video>
+</section>
+
+<section class="try" id="try" aria-labelledby="try-h">
+  <div class="split"><h2 id="try-h">One key, one yes</h2>
+  <p class="lead">This is a recording of the real app on five real projects. Press <kbd>f</kbd> to see the plan, then <kbd>y</kbd> to let it run. The 38 seconds are played faster.</p></div>
+  <div class="term" id="term" data-ui tabindex="0" role="img" aria-label="The CacheZip app listing five build caches"></div>
+  <div class="keys"><button type="button" class="btn btn-dark" id="next">Press f: plan it</button><p id="told" aria-live="polite">It found 3.8 GB in five caches.</p></div>
+</section>
+
+<section class="sizes" aria-labelledby="sizes-h">
+  <div class="split"><h2 id="sizes-h">What that run gave back</h2>
+  <p class="lead">Drawn to scale: the width of each word is its size on disk. Real builds of ripgrep and bat, two web projects and a Python environment.</p></div>
+  <ul class="bands" id="bands">
+    <li data-a="1500" data-b="407.1"><span class="press"><span class="word">bat/target</span></span><span class="val"><i aria-hidden="true">bat/target</i> <b>407 MB</b> was 1.5 GB</span></li>
+    <li data-a="1126" data-b="252.1"><span class="press"><span class="word">shop/node_modules</span></span><span class="val"><i aria-hidden="true">shop/node_modules</i> <b>252 MB</b> was 1.1 GB</span></li>
+    <li data-a="475" data-b="128.6"><span class="press"><span class="word">ripgrep/target</span></span><span class="val"><i aria-hidden="true">ripgrep/target</i> <b>129 MB</b> was 475 MB</span></li>
+    <li data-a="471" data-b="128.4"><span class="press"><span class="word">notebooks/.venv</span></span><span class="val"><i aria-hidden="true">notebooks/.venv</i> <b>128 MB</b> was 471 MB</span></li>
+    <li data-a="392.9" data-b="43.4"><span class="press"><span class="word">dashboard/node_modules</span></span><span class="val"><i aria-hidden="true">dashboard/node_modules</i> <b>43 MB</b> was 393 MB</span></li>
+  </ul>
+  <p class="small">Archived with version 0.2.0 on Linux, ext4. Compressing in place saves a little less, because those files stay readable.</p>
+</section>
+
+<section class="disks" id="disks" aria-labelledby="disks-h">
+  <h2 id="disks-h">It suits your disk</h2>
+  <dl>
+    <div><dt>macOS <span>APFS</span></dt><dd>Uses the compression built into macOS. Your tools read the files as before, and nothing extra needs installing.</dd></div>
+    <div><dt>Windows <span>NTFS</span></dt><dd>Uses the compression built into Windows, then checks every file, because some drives only claim to have done it.</dd></div>
+    <div><dt>Linux <span>Btrfs</span></dt><dd>Asks the disk to store the folder with zstd, with nothing for your tools to notice.</dd></div>
+    <div><dt>Linux <span>ext4</span></dt><dd>Packs away folders you stopped using. With three small packages, it can also keep the ones you use compressed.</dd></div>
+  </dl>
+</section>
+
+<section class="build" aria-labelledby="build-h">
+  <h2 id="build-h">Packed away, still builds</h2>
+  <p class="lead">Put <code>cachezip run --</code> in front of a build. It brings back what the build needs, then builds from where you left off instead of from nothing.</p>
+  <div class="term" id="term-build" data-ui role="img" aria-label="cachezip run -- cargo build restores the target folder, then cargo finishes without compiling anything"></div>
+</section>
+
+<section class="back" aria-labelledby="back-h">
+  <div class="split"><h2 id="back-h">Take any of it back</h2>
+  <p class="lead">Everything you packed sits on one page, with the size it will unpack to and how much disk that leaves. Pick some or all, and press Enter.</p></div>
+  <div class="term" id="term-packed" data-ui role="img" aria-label="The Compressed page: five folders with their size now, their size unpacked, the free space left afterwards, and that each one fits"></div>
+</section>
+
+<section class="safety" id="safety" aria-labelledby="safety-h">
+  <h2 id="safety-h">What it refuses to do</h2>
+  <ul>
+    <li><h3>Touch a running build</h3><p>It looks for builds, open files and anything written in the last minute, and leaves that folder alone.</p></li>
+    <li><h3>Trust its own work</h3><p>Every packed file is read back and compared by SHA-256 before the original goes, and again when it returns.</p></li>
+    <li><h3>Leave a mess</h3><p>Close the terminal halfway or kill it: the next run finishes the job or puts everything back.</p></li>
+    <li><h3>Delete on its own</h3><p>Nothing is deleted unless you choose Delete, and only what can be built again is offered.</p></li>
+  </ul>
+  <p class="lead">One thing it cannot promise: a build that starts in the instant its folder is swapped can fail once. In a stress test with one protection switched off, that was 2 of 197 builds, and none gave a wrong result.</p>
+</section>
+
+<section class="agents" id="agents" aria-labelledby="agents-h">
+  <div>
+    <h2 id="agents-h">Your agents can do it</h2>
+    <p class="lead">Every branch and worktree an agent opens leaves another build behind. Teach yours to clean up, while setting up CacheZip or with one line:</p>
+    <div class="cmd"><pre><code id="skill">cachezip skill add all</code></pre><button type="button" class="btn" data-copy="skill">Copy</button></div>
+    <p>Works with Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Antigravity, and others that read shared skills. They are told to ask before moving or deleting anything. There is an MCP server too.</p>
+  </div>
+  <div class="term" id="term-agents" data-ui role="img" aria-label="The setup question Let your AI agents help, with six agents ticked"></div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Questions</h2>
+  <dl>
+    <div><dt>Why not just delete them?</dt><dd>Then the next build starts from nothing, and packages are downloaded again. A squeezed cache gives most of the space back and keeps the work.</dd></div>
+    <div><dt>Will my builds be slower?</dt><dd>On a Mac, an incremental build in a compressed 4 GB cargo cache took 82 seconds instead of 77, in one run. The mounted kind on ext4 reads slower than a plain folder. Packed folders need a moment to come back first.</dd></div>
+    <div><dt>Which folders does it know?</dt><dd>Rust <code>target</code>, <code>node_modules</code>, Gradle, Xcode DerivedData, <code>.venv</code>, cargo and Go caches, and unused Docker images. You can add your own.</dd></div>
+    <div><dt>Does it run in the background?</dt><dd>Only if you say yes. Then it compresses new files and packs folders you chose once they have been quiet for 14 days, or however long you set.</dd></div>
+    <div><dt>How new is it?</dt><dd>Very. Every change is tested with real files on ext4, Btrfs, APFS and NTFS, but it has not had years of everyday use. Power loss is not tested. Please report anything odd.</dd></div>
+  </dl>
+</section>
+
+<section class="get" aria-labelledby="get-h">
+  <h2 id="get-h">Get your disk back</h2>
+  <div class="cmd"><pre><code id="cmd2">curl -fsSL https://cachezip.vexlor.dev/install.sh | sh</code></pre><button type="button" class="btn btn-dark" data-copy="cmd2">Copy</button></div>
+  <p>Then run <code>cachezip</code>. Six short questions, and it starts looking.</p>
+</section>
+</main>
+
+<footer>
+  <ul>
+    <li><a href="https://github.com/YashMahawa/cachezip">Source code</a></li>
+    <li><a href="https://github.com/YashMahawa/cachezip/releases">Downloads</a></li>
+    <li><a href="https://github.com/YashMahawa/cachezip/blob/main/docs/details.md">How it works</a></li>
+    <li><a href="https://github.com/YashMahawa/cachezip/issues">Report a problem</a></li>
+  </ul>
+  <p class="giant" aria-hidden="true"><span class="press"><span class="word">CacheZip</span></span></p>
+  <p class="small">MIT licence. Set in Anybody and JetBrains Mono. Film music: “The Greatest Comeback”, Mixkit.</p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

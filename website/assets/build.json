@@ -1,0 +1,1 @@
+{"w":72,"h":4,"marks":{},"rows":[[[0,"$ cachezip run -- cargo build","e2e6fa","",0]],[[0,"cachezip: restoring /home/dev/code/ripgrep/target","e2e6fa","",0]],[[0,"    Finished","e2e6fa","",1],[12," `dev` profile [unoptimized + debuginfo] target(s) in 0.03s","e2e6fa","",0]]],"frames":[[0.041,[0,1,-1,-1]],[1.776,[0,1,2,-1]]]}
