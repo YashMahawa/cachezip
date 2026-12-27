@@ -7,7 +7,7 @@
 
 <p align="center"><a href="https://cachezip.vexlor.dev"><b>cachezip.vexlor.dev</b></a></p>
 
-<p align="center"><a href="https://cachezip.vexlor.dev/#film"><img src="https://raw.githubusercontent.com/YashMahawa/cachezip/main/website/assets/film-poster.jpg" width="640" alt="Watch the 46 second film: a red zip in the shape of a C closes around a node_modules folder"></a><br><a href="https://cachezip.vexlor.dev/#film">Watch the film (46 seconds)</a></p>
+https://github.com/user-attachments/assets/2b14c5ea-d91a-429b-ae97-f4a026cf186f
 
 <p align="center">
   <a href="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml"><img src="https://github.com/YashMahawa/cachezip/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -33,7 +33,18 @@ Every project, branch and AI agent worktree leaves gigabytes of build output beh
 | Go | `go install github.com/YashMahawa/cachezip@latest` |
 | npm | not published yet |
 
-One program of about 5 MB with nothing else to set up. No administrator rights, no account, no telemetry. The programs are also on the [releases page](https://github.com/YashMahawa/cachezip/releases).
+One program with nothing else to set up. No administrator rights, no account, no telemetry. The programs are also on the [releases page](https://github.com/YashMahawa/cachezip/releases).
+
+## What it uses itself
+
+| | |
+|---|---|
+| Disk | about 5 MB for the program (a 2 MB download), and under 100 KB of notes and settings |
+| Memory while open | about 11 MB, and no processor time when you are not touching it |
+| Memory while packing | 30 to 100 MB, depending on the folder, then it is given back |
+| Optional background job | wakes every 30 minutes, usually for less than a second, with about 10 MB, and exits |
+
+Your packed caches take space too, but less than the folders they replace. Measured on Linux; [details](docs/details.md#footprint-linux-2026-12-27).
 
 ## Use
 

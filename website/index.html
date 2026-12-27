@@ -47,7 +47,7 @@
     <div class="install" id="install">
       <div class="tabs" role="group" aria-label="Your system"><button type="button" data-os="unix" aria-pressed="true">Linux and macOS</button><button type="button" data-os="win" aria-pressed="false">Windows</button></div>
       <div class="cmd"><pre><code id="cmd">curl -fsSL https://cachezip.vexlor.dev/install.sh | sh</code></pre><button type="button" class="btn" data-copy="cmd">Copy</button></div>
-      <p class="small">Free and open source. One 5 MB program, no root, no account, no telemetry.</p>
+      <p class="small">Free and open source. A 5 MB program that uses about 11 MB of memory. No root, no account, no telemetry.</p>
     </div>
   </div>
   <div class="play">
@@ -80,6 +80,16 @@
     <li style="--a:0.2619;--b:0.1105"><p><span>dashboard/node_modules</span> <span><b>43 MB</b> was 393 MB</span></p><div class="was"><div class="now"></div></div></li>
   </ul>
   <p class="small">Archived with version 0.2.0 on Linux, ext4. Compressing in place saves a little less, because those files stay readable.</p>
+</section>
+
+<section class="light" aria-labelledby="light-h">
+  <div class="split"><h2 id="light-h">It takes almost nothing</h2>
+  <p class="lead">A tool that saves space should not need much of it. This is everything CacheZip itself uses, measured on Linux.</p></div>
+  <ul>
+    <li><b>5 MB</b><h3>On your disk</h3><p>One program and a 2 MB download. Its own notes and settings stay under 100 KB.</p></li>
+    <li><b>11 MB</b><h3>Of memory while open</h3><p>And no processor time while you are not touching it. Packing takes 30 to 100 MB, then gives it back.</p></li>
+    <li><b>0</b><h3>Always running</h3><p>If you turn on the background job, it wakes every 30 minutes, usually for less than a second, and exits.</p></li>
+  </ul>
 </section>
 
 <section class="disks" id="disks" aria-labelledby="disks-h">
@@ -142,6 +152,14 @@
   <div class="cmd"><pre><code id="cmd2">curl -fsSL https://cachezip.vexlor.dev/install.sh | sh</code></pre><button type="button" class="btn btn-dark" data-copy="cmd2">Copy</button></div>
   <p>Then run <code>cachezip</code>. Six short questions, and it starts looking.</p>
 </section>
+
+<section class="open" aria-labelledby="open-h">
+  <h2 id="open-h">Free and open source</h2>
+  <div>
+    <p class="lead">CacheZip is MIT licensed and built in the open. Star it to follow new releases, or sponsor the work if it gave you some disk back.</p>
+    <p class="acts"><a class="btn btn-dark" href="https://github.com/YashMahawa/cachezip">Star on GitHub</a><a class="btn" href="https://github.com/sponsors/YashMahawa">Sponsor</a></p>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -150,6 +168,7 @@
     <li><a href="https://github.com/YashMahawa/cachezip/releases">Downloads</a></li>
     <li><a href="https://github.com/YashMahawa/cachezip/blob/main/docs/details.md">How it works</a></li>
     <li><a href="https://github.com/YashMahawa/cachezip/issues">Report a problem</a></li>
+    <li><a href="https://github.com/sponsors/YashMahawa">Sponsor</a></li>
   </ul>
   <img class="giant" src="/assets/logo.svg" width="480" height="112" alt="" loading="lazy">
   <p class="small">MIT licence. Set in Rubik and JetBrains Mono. Film music made for it, with piano and strings from VSCO 2 CE.</p>

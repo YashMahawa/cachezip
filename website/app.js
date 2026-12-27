@@ -44,7 +44,7 @@ function see(el, run, part = 0.2) {
 
 /* entrances, part by part */
 for (const s of $$('main section:not(.hero)')) {
-  const parts = $$('h2, .lead, .cmd, .term, video, dl > div, .safety li, .keys, .agents p, .get p', s);
+  const parts = $$('h2, .lead, .cmd, .term, video, dl > div, .safety li, .keys, .agents p, .get p, .light li, .open p', s);
   parts.forEach((p, i) => {
     p.classList.add('rise'); p.style.setProperty('--d', Math.min(i, 3) * 70 + 'ms');
     see(p, () => p.classList.add('in'), 0.05);

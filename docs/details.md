@@ -63,7 +63,7 @@ Opening the app shows the last results at once and refreshes them behind the sce
 
 ## Footprint (Linux, 2026-12-27)
 
-About 5 MB of program. Idle TUI: 7 to 11 MB of memory and no CPU.
+About 5 MB of program. Idle TUI: 7 to 11 MB of memory and no CPU. A background check with nothing to do: 10 MB and 0.01 s of CPU. Its own notes and settings: under 100 KB.
 
 | | Time | Peak memory |
 |---|---|---|
