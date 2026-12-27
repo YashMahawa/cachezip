@@ -271,8 +271,14 @@ func (e Env) mountLive(ctx context.Context, s liveState) error {
 		os.WriteFile(filepath.Join(path, notice), nil, 0o444)
 	}
 	up := filepath.Join(e.liveDir(path), "up")
-	if err := os.MkdirAll(up, 0o700); err != nil {
-		return err
+	if !exists(up) {
+		if err := os.MkdirAll(up, 0o700); err != nil {
+			return err
+		}
+		// Its time shows as the cache's own, and nothing was built just now.
+		if !s.Since.IsZero() {
+			_ = os.Chtimes(up, s.Since, s.Since)
+		}
 	}
 	if err := os.Chmod(up, fs.FileMode(s.Mode)&modeBits|0o700); err != nil {
 		return err
@@ -360,6 +366,9 @@ func dropLive(d string) error {
 	return removeTree(d)
 }
 
+// image packs a folder. Hard-linked names are stored as files of their own, which
+// costs nothing as equal contents are kept once: fuse-overlayfs before 1.14 mixes
+// up linked names, and then serves files with a wrong length.
 func (e Env) image(ctx context.Context, src, dest string) error {
 	c, err := e.Load()
 	if err != nil {
@@ -370,7 +379,7 @@ func (e Env) image(ctx context.Context, src, dest string) error {
 		level = "9"
 	}
 	os.Remove(dest)
-	return tool(ctx, "mksquashfs", src, dest, "-comp", "zstd", "-Xcompression-level", level, "-noappend", "-quiet", "-no-progress",
+	return tool(ctx, "mksquashfs", src, dest, "-comp", "zstd", "-Xcompression-level", level, "-noappend", "-quiet", "-no-progress", "-no-hardlinks",
 		"-mem", "256M", "-processors", fmt.Sprint(max(1, min(4, runtime.NumCPU()/2))))
 }
 
@@ -473,6 +482,11 @@ func (e Env) startLive(ctx context.Context, c Cache) (r Result, err error) {
 			s.Since = t // when it was last built, not when it was compressed
 		}
 		s.Logical += en.Size
+		if en.Type == "h" { // every name becomes a file
+			if info, err := os.Lstat(filepath.Join(path, filepath.FromSlash(en.Path))); err == nil {
+				s.Logical += info.Size()
+			}
+		}
 		if en.Type == "f" {
 			s.Files++
 		}
@@ -575,6 +589,9 @@ func (e Env) remount(ctx context.Context, s *liveState, layers []string, shelve 
 		if err := os.Rename(filepath.Join(d, "up"), filepath.Join(d, name)); err != nil {
 			*s = old
 			return errors.Join(err, e.saveLive(*s), e.mountLive(ctx, *s))
+		}
+		if err := partLinks(filepath.Join(d, name)); err != nil {
+			return errors.Join(err, e.mountLive(ctx, *s))
 		}
 	} else if err := e.saveLive(*s); err != nil {
 		*s = old
@@ -797,6 +814,32 @@ func treeStamp(root string) string {
 }
 
 // recoverLive finishes or undoes an interrupted start or stop.
+// partLinks gives every hard-linked name in a shelf its own file; see image.
+func partLinks(dir string) error {
+	return filepath.WalkDir(dir, func(p string, f fs.DirEntry, err error) error {
+		if err != nil || !f.Type().IsRegular() {
+			return err
+		}
+		info, err := f.Info()
+		if err != nil || statFile(p, info).nlink < 2 {
+			return err
+		}
+		if folder, err := os.Lstat(filepath.Dir(p)); err == nil {
+			defer os.Chtimes(filepath.Dir(p), folder.ModTime(), folder.ModTime())
+		}
+		tmp := p + suffixRestore
+		if err := copyFile(p, tmp); err != nil {
+			os.Remove(tmp)
+			return err
+		}
+		if err := errors.Join(os.Chmod(tmp, info.Mode()), os.Chtimes(tmp, info.ModTime(), info.ModTime()), os.Rename(tmp, p)); err != nil {
+			os.Remove(tmp)
+			return err
+		}
+		return nil
+	})
+}
+
 func (e Env) recoverLive(p pending) error {
 	aside, tmp, d := p.Path+suffixAside, p.Path+suffixRestore, e.liveDir(p.Path)
 	switch {

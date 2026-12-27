@@ -9,6 +9,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"sync"
 	"syscall"
 	"time"
 
@@ -57,11 +59,11 @@ func (a apfs) Name() string {
 	if a.afsctool != "" {
 		return "APFS LZFSE (afsctool)"
 	}
-	return "APFS (ditto)"
+	return "APFS compression"
 }
 func (apfs) Since() bool { return false }
 
-// afsctool rewrites the same inode; the ditto fallback swaps in a new file.
+// afsctool rewrites the same inode; otherwise a new file is swapped in.
 func (a apfs) InPlace() bool { return a.afsctool != "" }
 
 func (a apfs) Compress(ctx context.Context, files []string) (int, error) {
@@ -75,11 +77,26 @@ func (a apfs) Compress(ctx context.Context, files []string) (int, error) {
 		// Non-zero exit covers single unsuitable files; the flag below is the truth.
 		_ = exec.CommandContext(ctx, a.afsctool, append([]string{"-c", "-T", "LZFSE", "-J2"}, files...)...).Run()
 	} else {
+		defer keepTimes(files)()
+		work := make(chan string)
+		var wg sync.WaitGroup
+		for range max(1, min(4, runtime.NumCPU()/2)) {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for f := range work {
+					_ = shrink(ctx, f)
+				}
+			}()
+		}
 		for _, f := range files {
-			if err := ditto(ctx, f); err != nil && ctx.Err() != nil {
+			if ctx.Err() != nil {
 				break
 			}
+			work <- f
 		}
+		close(work)
+		wg.Wait()
 	}
 	failed := 0
 	for i, f := range files {
@@ -98,6 +115,9 @@ func (a apfs) Compress(ctx context.Context, files []string) (int, error) {
 // Expand turns files back into plain ones.
 func (a apfs) Expand(ctx context.Context, files []string) (int, error) {
 	failed := 0
+	if a.afsctool == "" {
+		defer keepTimes(files)()
+	}
 	for _, f := range files {
 		if ctx.Err() != nil {
 			return failed, ctx.Err()
@@ -112,7 +132,7 @@ func (a apfs) Expand(ctx context.Context, files []string) (int, error) {
 				_ = os.Chtimes(f, info.ModTime(), info.ModTime())
 			}
 		} else if info.Sys().(*syscall.Stat_t).Nlink == 1 {
-			_ = swap(ctx, f, false, "--nopreserveHFSCompression")
+			_ = swap(f, false, func(tmp string) error { return ditto(ctx, f, tmp, "--nopreserveHFSCompression") })
 		}
 		if now, err := os.Lstat(f); err == nil && isCompressed(now.Sys().(*syscall.Stat_t)) {
 			failed++
@@ -121,13 +141,53 @@ func (a apfs) Expand(ctx context.Context, files []string) (int, error) {
 	return failed, nil
 }
 
-func ditto(ctx context.Context, path string) error {
-	return swap(ctx, path, true, "--hfsCompression")
+// keepTimes notes when the folders of files were last changed and returns what
+// puts that back: swapping files in must not look like a build at work.
+func keepTimes(files []string) func() {
+	times := map[string]time.Time{}
+	for _, f := range files {
+		dir := filepath.Dir(f)
+		if _, ok := times[dir]; !ok {
+			if info, err := os.Lstat(dir); err == nil {
+				times[dir] = info.ModTime()
+			}
+		}
+	}
+	return func() {
+		for dir, t := range times {
+			_ = os.Chtimes(dir, t, t)
+		}
+	}
 }
 
-// swap writes a copy with ditto, checks it, and puts it in place unless the
+func shrink(ctx context.Context, path string) error {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if info.Size() > 2<<30 || !plainAttrs(path) {
+		return swap(path, true, func(tmp string) error { return ditto(ctx, path, tmp, "--hfsCompression") })
+	}
+	return swap(path, true, func(tmp string) error {
+		if err := writeCompressed(path, tmp, info.Size()); err != nil {
+			return err
+		}
+		if err := os.Chmod(tmp, info.Mode()); err != nil {
+			return err
+		}
+		return os.Chtimes(tmp, info.ModTime(), info.ModTime())
+	})
+}
+
+// ditto copies with every attribute. --noclone: it may otherwise clone and
+// silently not compress.
+func ditto(ctx context.Context, from, to, flag string) error {
+	return exec.CommandContext(ctx, "/usr/bin/ditto", "--noclone", flag, from, to).Run()
+}
+
+// swap has a copy made, checks it, and puts it in place unless the
 // original changed meanwhile.
-func swap(ctx context.Context, path string, want bool, flag string) error {
+func swap(path string, want bool, copyTo func(tmp string) error) error {
 	before, err := os.Lstat(path)
 	if err != nil {
 		return err
@@ -138,13 +198,12 @@ func swap(ctx context.Context, path string, want bool, flag string) error {
 	}
 	defer os.RemoveAll(dir)
 	tmp := filepath.Join(dir, "f")
-	// --noclone: a plain ditto may clone and silently not compress.
-	if err := exec.CommandContext(ctx, "/usr/bin/ditto", "--noclone", flag, path, tmp).Run(); err != nil {
+	if err := copyTo(tmp); err != nil {
 		return err
 	}
 	info, err := os.Lstat(tmp)
 	if err != nil || isCompressed(info.Sys().(*syscall.Stat_t)) != want {
-		return errors.New("ditto did not do it")
+		return errors.New("it was not compressed as asked")
 	}
 	a, err := hashFile(path)
 	if err != nil {

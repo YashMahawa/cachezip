@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -32,20 +33,54 @@ func platformBackend(path string) (backend, error) {
 	return ntfs{}, nil
 }
 
-func (ntfs) Name() string  { return "NTFS compact XPRESS8K" }
+func (ntfs) Name() string  { return "NTFS compression" }
 func (ntfs) Since() bool   { return false }
 func (ntfs) InPlace() bool { return true }
 
-// Compress passes small groups to stay under the command-line length limit.
+// Compress tries the modern form first. Some drives do not offer it, and
+// compact.exe then reports success all the same, so every file is looked at.
+// What is left gets NTFS's own older compression.
 func (ntfs) Compress(ctx context.Context, files []string) (int, error) {
-	return compact(ctx, files, "/c", "/exe:xpress8k", "/i", "/q")
+	if _, err := compact(ctx, files, "/c", "/exe:xpress8k", "/i", "/q"); err != nil {
+		return 0, err
+	}
+	left := still(files, false)
+	if len(left) == 0 {
+		return 0, nil
+	}
+	if _, err := compact(ctx, left, "/c", "/i", "/q"); err != nil {
+		return 0, err
+	}
+	return len(still(left, false)), nil
 }
 
 // Expand turns files back into plain ones.
 func (ntfs) Expand(ctx context.Context, files []string) (int, error) {
-	return compact(ctx, files, "/u", "/exe:xpress8k", "/i", "/q")
+	if _, err := compact(ctx, files, "/u", "/exe:xpress8k", "/i", "/q"); err != nil {
+		return 0, err
+	}
+	left := still(files, true)
+	if len(left) == 0 {
+		return 0, nil
+	}
+	if _, err := compact(ctx, left, "/u", "/i", "/q"); err != nil {
+		return 0, err
+	}
+	return len(still(left, true)), nil
 }
 
+// still lists the files that are, or are not, compressed.
+func still(files []string, compressed bool) []string {
+	var out []string
+	for _, f := range files {
+		if info, err := os.Lstat(f); err == nil && statFile(f, info).compressed == compressed {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// compact passes small groups to stay under the command-line length limit.
 func compact(ctx context.Context, files []string, flags ...string) (int, error) {
 	failed := 0
 	for start := 0; start < len(files); {

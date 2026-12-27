@@ -19,6 +19,7 @@ Good to know before choosing it (the TUI says so too):
 
 - Reading is slower than from a plain folder: 12,000 files already in memory took 0.65 s instead of 0.11 s. Builds are a little slower.
 - After a restart the folder must be mounted again. The background job does it; otherwise run `cachezip mount`. Until then the folder holds only a file called `NOT-MOUNTED-run-cachezip-mount` and is read-only, so a build cannot quietly start over inside it.
+- Hard-linked files become separate files. The image stores equal contents once, but restoring to a plain folder can take more room than before.
 - Times are kept to the second. Cargo may rebuild a crate once if its source was edited in the same second as the last build.
 - `restore` turns it back into a plain folder.
 
@@ -104,4 +105,4 @@ An interrupted in-place archive is put back by the next run. An interrupted in-p
 
 ## Platform tools
 
-macOS uses `afsctool` (LZFSE) if installed, otherwise `ditto` (which skips hard-linked files). Windows uses `compact.exe` XPRESS8K. Btrfs needs `btrfs-progs`. Agents: see `skill/SKILL.md`.
+macOS needs nothing: CacheZip writes the system's own compressed format itself, and checks each file by SHA-256 before it takes the place of the original. Hard-linked files are skipped. With `afsctool` installed (`brew install afsctool`) that is used instead: it packs a little tighter (LZFSE) and handles hard links. Windows uses `compact.exe`: XPRESS8K, or the older NTFS compression on drives without it. Btrfs needs `btrfs-progs`. Agents: see `skill/SKILL.md`.

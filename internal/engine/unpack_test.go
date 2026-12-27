@@ -194,3 +194,35 @@ func TestArchiveOfRebuiltFolder(t *testing.T) {
 	}
 	same(t, c, rebuilt)
 }
+
+// CacheZip's own changes must not count as something writing to the folder.
+func TestDecompressRightAway(t *testing.T) {
+	env, c := fixture(t)
+	if _, err := CanCompress(c.Path); err != nil {
+		t.Skip(err)
+	}
+	filepath.WalkDir(c.Path, func(p string, _ os.DirEntry, _ error) error {
+		old := time.Now().Add(-time.Hour)
+		return os.Chtimes(p, old, old)
+	})
+	quietFor = time.Minute
+	defer func() { quietFor = 0 }()
+	t.Cleanup(func() {
+		for _, s := range env.lives() {
+			unmount(s.Cache.Path)
+		}
+	})
+	if _, err := env.Compress(ctx, c, nil); err != nil {
+		t.Fatal(err)
+	}
+	if platform, _ := backendFor(c.Path); platform != nil {
+		if _, ok := platform.(expander); !ok {
+			if _, ok := platform.(mountBackend); !ok {
+				t.Skip("cannot be turned back here")
+			}
+		}
+	}
+	if err := env.Restore(ctx, c.Path); err != nil {
+		t.Fatal(err)
+	}
+}

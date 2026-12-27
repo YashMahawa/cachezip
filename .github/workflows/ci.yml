@@ -46,6 +46,11 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/smoke"
           bash scripts/smoke.sh "$RUNNER_TEMP/smoke" "$RUNNER_TEMP/cachezip.exe" ${{ runner.os == 'Linux' && 'mount' || 'disk' }}
+      - name: Round trip on the system drive
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: |
+          mkdir "$LOCALAPPDATA/Temp/smoke"
+          bash scripts/smoke.sh "$(cygpath -u "$LOCALAPPDATA")/Temp/smoke" "$RUNNER_TEMP/cachezip.exe" disk
       - name: Round trip on Btrfs
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
